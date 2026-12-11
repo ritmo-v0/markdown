@@ -19,6 +19,7 @@ The package imports KaTeX CSS (`katex-swap.min.css`) itself, so the app doesn't 
 | `@ritmo-v0/markdown/stream` | `MarkdownStream`, type `MarkdownStreamProps` | Client Components only (`"use client"`) |
 | `@ritmo-v0/markdown/plugins` | all plugins | `rehypeImageSize` depends on `node:fs`, so don't use this entry in the client |
 
+<!-- prettier-ignore -->
 ```tsx
 import { Markdown } from "@ritmo-v0/markdown";
 import { MarkdownAsync } from "@ritmo-v0/markdown/server";
@@ -33,6 +34,7 @@ import { MarkdownAsync } from "@ritmo-v0/markdown/server";
 
 `MarkdownStream` renders each top-level block as its own memoized `Markdown`, so only the last (still growing) block renders again. Heading slugs are always off.
 
+<!-- prettier-ignore -->
 ```tsx
 import { MarkdownStream } from "@ritmo-v0/markdown/stream";
 
@@ -45,6 +47,7 @@ While `streaming` (default `true`), the last block goes through [Remend](https:/
 
 Wrap `Markdown` / `MarkdownAsync` / `MarkdownStream` in your own component, merging per-call `components` over your defaults:
 
+<!-- prettier-ignore -->
 ```tsx
 // components/markdown.tsx
 import {
