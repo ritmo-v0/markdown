@@ -17,6 +17,7 @@ import {
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeUnwrapImages from "rehype-unwrap-images";
+import { rehypeImageFigure } from "./plugins/rehype-image-figure.js";
 import { rehypeKatex } from "./plugins/rehype-katex.js";
 import { rehypePreLanguage } from "./plugins/rehype-pre-language.js";
 
@@ -46,6 +47,7 @@ const REMARK_PLUGINS: PluggableList = [
 	remarkContainerDirective,
 ];
 const REHYPE_PLUGINS: PluggableList = [
+	rehypeImageFigure,
 	rehypeUnwrapImages,
 	rehypeSlug,
 	rehypeKatex,
