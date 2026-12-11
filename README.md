@@ -43,7 +43,7 @@ import { MarkdownStream } from "@ritmo-v0/markdown/stream";
 
 While `streaming` (default `true`), the last block goes through [Remend](https://github.com/vercel/streamdown/tree/main/packages/remend): half-typed inline syntax is completed (`**bold` → `**bold**`, a half-typed link shows as its text), and anything that would render at a different height until it's finished is hidden instead: a last line of only markers (`#`, `-`, `1.`, `|---`, `$`…), an unclosed `$$` formula, a half-typed image or HTML tag. Set `streaming={false}` once the text is final, or a message that really ends that way stays hidden.
 
-### Default components
+### Default Components
 
 Wrap `Markdown` / `MarkdownAsync` / `MarkdownStream` in your own component, merging per-call `components` over your defaults:
 
@@ -65,9 +65,9 @@ export function Markdown({ components, ...props }: MarkdownProps) {
 }
 ```
 
-Define `COMPONENTS` at module level (inline arrow functions there are fine) and pass `COMPONENTS` itself when there's nothing to merge. A new object on every render is harmless for `Markdown` / `MarkdownAsync`, but makes `MarkdownStream` render every block again.
+Define `COMPONENTS` at module level and pass it as-is when there's nothing to merge: a new object on every render makes `MarkdownStream` render every block again.
 
-By default (`omitNode`), components don't receive react-markdown's `node` prop, so spreading props onto a DOM element is safe. Wrappers are cached per component, so the same component always gets the same wrapper and never remounts on re-render. Set `omitNode={false}` to get `node`; `omitNode(Component)` does the same for a single component.
+Components don't receive react-markdown's `node` prop by default, so spreading props onto a DOM element is safe. Set `omitNode={false}` to keep it, or wrap one component in `omitNode(Component)` to strip it from that one only.
 
 ## Props
 
@@ -75,7 +75,7 @@ All react-markdown `Options`, plus:
 
 | Prop | Default | Description |
 | --- | --- | --- |
-| `afterRaw` | — | Rehype plugins inserted right after `rehype-raw` (before slug / katex) |
+| `afterRaw` | — | Rehype plugins inserted right after `rehype-raw` (and `imageSize`), before the other built-in rehype plugins |
 | `omitNode` | `true` | When `true`, `components` don't receive react-markdown's `node` prop |
 | `slug` | `true` | When `false`, skips `rehype-slug`, so headings get no `id` |
 
@@ -85,23 +85,84 @@ All react-markdown `Options`, plus:
 
 ```
 remark: breaks → gfm → math → cjk → cjk-strikethrough → directive → text / leaf / container directive
-rehype: raw → (imageSize) → imageFigure → unwrap-images → slug → katex → preLanguage
+rehype: raw → (imageSize, MarkdownAsync only) → imageFigure → unwrap-images → slug → katex → preLanguage
 ```
 
-- `rehypeImageFigure`: a paragraph holding only an image (optionally wrapped in a link) **with a title** becomes a figure, with the title as caption; the `title` attribute is removed. Images without a title, or sharing the paragraph with other content, are untouched
+## Plugins
 
-  ```md
-  ![A red bicycle](/bike.png "Shot in Kyoto")
-  ```
+The package's own plugins, all exported from `@ritmo-v0/markdown/plugins`. `Markdown` / `MarkdownAsync` / `MarkdownStream` already run them with their default options.
 
-  ```html
-  <figure>
-    <img src="/bike.png" alt="A red bicycle" />
-    <figcaption>Shot in Kyoto</figcaption>
-  </figure>
-  ```
+### `remarkTextDirective`
 
-- [`rehype-unwrap-images`](https://github.com/rehypejs/rehype-unwrap-images): removes the `<p>` around paragraphs that hold only images (or linked images) and whitespace. A paragraph with anything else, such as `<br>` and a caption `<span>`, keeps its `<p>`
-- `rehypePreLanguage`: copies a fenced code block's language onto `<pre>` as `language` (the `pre` component receives it as `props["language"]`). Runs after `rehypeKatex`, so ` ```math ` blocks are already rendered
-- `rehypeKatex`: a custom implementation that behaves like `rehype-katex` but uses the package's own `katex`, so the HTML and CSS always come from the same version
-- `rehypeImageSize`: remote images are fetched with native `fetch` (10 s timeout, aborted once the header is read) and parsed by `probe-image-size/stream`; paths starting with `/` are read from `process.cwd()/public`. Results are cached per worker. On failure it only `console.warn`s
+Turns a text directive back into its source text, so a stray `:name` in prose isn't lost to `remark-directive`. Attributes are dropped: `:name[label]{a=b}` renders as `:name[label]`.
+
+### `remarkLeafDirective`
+
+`::youtube` with an 11-character video ID becomes a privacy-enhanced embed. The label becomes the `title`:
+
+```md
+::youtube[Video title]{#dQw4w9WgXcQ}
+```
+
+```html
+<iframe
+  src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+  title="Video title"
+>
+</iframe>
+```
+
+Any other leaf directive, or a `youtube` one without a valid ID, renders as a paragraph of its source text (`::name[label]`). Size and style the embed through `components.iframe`.
+
+### `remarkContainerDirective`
+
+Every container directive becomes an `<aside>`, with the directive's name as `variant`:
+
+<!-- prettier-ignore -->
+```md
+:::warning
+Back up first.
+:::
+```
+
+```html
+<aside variant="warning"><p>Back up first.</p></aside>
+```
+
+Give `components.aside` a component that reads `props.variant`, or the attribute lands on the DOM element as-is.
+
+### `rehypeImageFigure`
+
+A paragraph holding only an image (optionally wrapped in a link) **with a title** becomes a figure, with the title as caption; the `title` attribute is removed. Images without a title, or sharing the paragraph with other content, are untouched.
+
+```md
+![A red bicycle](/bike.png "Shot in Kyoto")
+```
+
+```html
+<figure>
+  <img src="/bike.png" alt="A red bicycle" />
+  <figcaption>Shot in Kyoto</figcaption>
+</figure>
+```
+
+### `rehypeKatex`
+
+Behaves like `rehype-katex` but uses the package's own `katex`, so the HTML and CSS always come from the same version. Renders `$$…$$` (inline, or display on its own lines) and ` ```math ` blocks; single-dollar math is off. A formula KaTeX can't parse shows its source in red instead of throwing.
+
+Options: KaTeX's own options, except `displayMode` and `throwOnError`, which the plugin sets.
+
+### `rehypePreLanguage`
+
+Copies a fenced code block's language onto `<pre>` as `language`, so the `pre` component receives it as `props["language"]`. Runs after `rehypeKatex`, so ` ```math ` blocks are already rendered.
+
+### `rehypeImageSize`
+
+Writes `width` / `height` to every `<img>` that doesn't already have both. Remote images (`http(s)://` and `//`) are fetched with native `fetch`, aborted once the header is read, and parsed by `probe-image-size/stream`. Paths starting with `/` are read from `publicDir`; paths that resolve outside it, and relative paths, are skipped. Results are cached per worker. On failure it only `console.warn`s.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `publicDir` | `process.cwd()/public` | Directory that `/`-prefixed paths resolve to |
+| `timeout` | `10000` | Remote fetch timeout, in ms |
+
+Depends on `node:fs`, so use it on the server only.
