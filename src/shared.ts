@@ -18,6 +18,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { rehypeKatex } from "./plugins/rehype-katex.js";
+import { rehypePreLanguage } from "./plugins/rehype-pre-language.js";
 
 // Types & Interfaces
 import type { Options } from "react-markdown";
@@ -48,6 +49,7 @@ const REHYPE_PLUGINS: PluggableList = [
 	rehypeUnwrapImages,
 	rehypeSlug,
 	rehypeKatex,
+	rehypePreLanguage,
 ];
 const REHYPE_PLUGINS_WITHOUT_SLUG = REHYPE_PLUGINS.filter(plugin => plugin !== rehypeSlug);
 

@@ -83,8 +83,9 @@ All react-markdown `Options`, plus:
 
 ```
 remark: breaks → gfm → math → cjk → cjk-strikethrough → directive → text / leaf / container directive
-rehype: raw → (imageSize) → unwrap-images → slug → katex
+rehype: raw → (imageSize) → unwrap-images → slug → katex → preLanguage
 ```
 
+- `rehypePreLanguage`: copies a fenced code block's language onto `<pre>` as `language` (the `pre` component receives it as `props["language"]`). Runs after `rehypeKatex`, so ` ```math ` blocks are already rendered
 - `rehypeKatex`: a custom implementation that behaves like `rehype-katex` but uses the package's own `katex`, so the HTML and CSS always come from the same version
 - `rehypeImageSize`: remote images are fetched with native `fetch` (10 s timeout, aborted once the header is read) and parsed by `probe-image-size/stream`; paths starting with `/` are read from `process.cwd()/public`. Results are cached per worker. On failure it only `console.warn`s
