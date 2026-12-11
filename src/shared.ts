@@ -27,7 +27,6 @@ import type { PluggableList } from "unified";
 export type MarkdownProps = Options & {
 	afterRaw?: Options["rehypePlugins"];
 	omitNode?: boolean;
-	renderH1?: boolean;
 	slug?: boolean;
 };
 
@@ -59,12 +58,10 @@ const REHYPE_PLUGINS_WITHOUT_SLUG = REHYPE_PLUGINS.filter(plugin => plugin !== r
 
 export function withPlugins({
 	components,
-	disallowedElements,
 	remarkPlugins,
 	rehypePlugins,
 	afterRaw,
 	omitNode = true,
-	renderH1 = true,
 	slug = true,
 	...props
 }: MarkdownProps): Options {
@@ -80,8 +77,5 @@ export function withPlugins({
 			...(slug ? REHYPE_PLUGINS : REHYPE_PLUGINS_WITHOUT_SLUG),
 			...(rehypePlugins ?? []),
 		],
-		disallowedElements: renderH1
-			? disallowedElements
-			: [...(disallowedElements ?? []), "h1"],
 	};
 }
