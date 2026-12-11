@@ -16,6 +16,7 @@ import {
 // Rehype
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
+import rehypeUnwrapImages from "rehype-unwrap-images";
 import { rehypeKatex } from "./plugins/rehype-katex.js";
 
 // Types & Interfaces
@@ -43,7 +44,11 @@ const REMARK_PLUGINS: PluggableList = [
 	remarkLeafDirective,
 	remarkContainerDirective,
 ];
-const REHYPE_PLUGINS: PluggableList = [rehypeSlug, rehypeKatex];
+const REHYPE_PLUGINS: PluggableList = [
+	rehypeUnwrapImages,
+	rehypeSlug,
+	rehypeKatex,
+];
 const REHYPE_PLUGINS_WITHOUT_SLUG = REHYPE_PLUGINS.filter(plugin => plugin !== rehypeSlug);
 
 

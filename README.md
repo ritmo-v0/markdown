@@ -83,7 +83,7 @@ All react-markdown `Options`, plus:
 
 ```
 remark: breaks → gfm → math → cjk → cjk-strikethrough → directive → text / leaf / container directive
-rehype: raw → (imageSize) → slug → katex
+rehype: raw → (imageSize) → unwrap-images → slug → katex
 ```
 
 - `rehypeKatex`: a custom implementation that behaves like `rehype-katex` but uses the package's own `katex`, so the HTML and CSS always come from the same version
